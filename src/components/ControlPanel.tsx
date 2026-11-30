@@ -1,3 +1,4 @@
+import type { Ref } from "react"
 import { DAY_COUNTS, type DayCount, type Direction } from "../lib/controlPanel"
 
 type ControlPanelProps = {
@@ -8,6 +9,8 @@ type ControlPanelProps = {
   onCheck: () => void
   onAllClear: () => void
   onClearEntry: () => void
+  onAlt: () => void
+  altRef: Ref<HTMLButtonElement>
 }
 
 const DIRECTIONS = [
@@ -23,6 +26,8 @@ export function ControlPanel({
   onCheck,
   onAllClear,
   onClearEntry,
+  onAlt,
+  altRef,
 }: ControlPanelProps) {
   return (
     <div className="control-panel" role="group" aria-label="date offset">
@@ -71,11 +76,22 @@ export function ControlPanel({
         </button>
       </div>
       <div className="control-clears">
-        <button type="button" className="keycap" aria-label="ac, all clear" onClick={onAllClear}>
-          ac
-        </button>
-        <button type="button" className="keycap" aria-label="ce, clear entry" onClick={onClearEntry}>
-          ce
+        <div className="clear-row">
+          <button type="button" className="keycap" aria-label="ac, all clear" onClick={onAllClear}>
+            ac
+          </button>
+          <button type="button" className="keycap" aria-label="ce, clear entry" onClick={onClearEntry}>
+            ce
+          </button>
+        </div>
+        <button
+          ref={altRef}
+          type="button"
+          className="keycap keycap-different keycap-alt"
+          aria-label="different day"
+          onClick={onAlt}
+        >
+          alt
         </button>
       </div>
     </div>

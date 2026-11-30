@@ -117,17 +117,22 @@ input {
 }
 
 .calendar-stage {
+  container-type: inline-size;
   flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: clamp(3.25rem, 8vh, 5.25rem);
-  padding-bottom: clamp(2rem, 7vh, 5rem);
 }
 
 .readout-block {
   position: relative;
+  container-type: inline-size;
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
 }
 
 .readout-value {
@@ -143,13 +148,33 @@ input {
   border: 0;
 }
 
+.display-housing {
+  --well-pad: 0.62em;
+  --plate-gap: 0.72em;
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: 100%;
+  border: 3px solid #171717;
+  background: #171717;
+  /* 27 × 0.78 cards + 2.15 plate + 0.72 gap + 1.24 padding */
+  font-size: min(1.94rem, calc((100cqi - 40px) / 25.17));
+}
+
+.display-well {
+  border-width: 12px 10px 9px 10px;
+  padding: var(--well-pad);
+}
+
 .readout {
   display: grid;
   grid-template-columns: max-content max-content;
-  column-gap: clamp(5.5rem, 12vw, 12rem);
+  column-gap: var(--plate-gap);
   row-gap: 0.28rem;
+  align-items: center;
+  width: max-content;
+  max-width: 100%;
   margin: 0;
-  font-size: clamp(1.5rem, 2.56vw, 1.94rem);
+  font-size: inherit;
   line-height: 1.42;
 }
 
@@ -158,19 +183,41 @@ input {
   margin: 0;
 }
 
+.readout dt {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 2.15em;
+  height: 1.42em;
+  border: 1px solid #171717;
+  background: #f4f3ee;
+  color: #000000;
+  font-weight: 500;
+  font-style: normal;
+  font-synthesis: none;
+  line-height: 1;
+}
+
+.readout dt span {
+  font-size: 0.86em;
+  line-height: 1;
+}
+
 .control-panel {
-  --key: clamp(2.6rem, 10.8vw, 5.15rem);
+  --key: min(5.15rem, calc((100cqi - 1.5rem - 20px) / 7.86));
   --number: calc(var(--key) * 1.25);
   --check-h: calc(var(--key) * 0.65);
   --side-gap: calc(var(--key) * 0.2);
   --center-gap: calc(var(--key) * 0.3);
   --number-gap: calc(var(--key) * 0.39);
+  --clear-gap: calc(var(--key) * 0.32);
   --check-overhang: calc(var(--key) * 0.17);
   --group-gap: clamp(0.45rem, calc(var(--key) * 0.58), 3rem);
   --led: clamp(8px, calc(var(--key) * 0.18), 16px);
   --led-gap: calc(var(--key) * 0.15);
   display: flex;
-  align-items: flex-end;
+  align-items: stretch;
   justify-content: center;
   gap: var(--group-gap);
   width: 100%;
@@ -182,11 +229,16 @@ input {
 }
 
 .control-directions,
+.control-values,
 .control-clears {
+  min-height: calc(var(--key) * 2 + var(--side-gap));
+}
+
+.control-directions {
   display: flex;
   flex: 0 0 auto;
   flex-direction: column;
-  justify-content: flex-end;
+  justify-content: flex-start;
   gap: var(--side-gap);
 }
 
@@ -201,10 +253,25 @@ input {
   flex: 0 0 auto;
   flex-direction: column;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: flex-start;
   gap: var(--center-gap);
   width: calc(var(--number) * 2 + var(--number-gap) + var(--check-overhang) * 2);
   max-width: 100%;
+}
+
+.control-clears {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  width: calc(var(--key) * 2 + var(--clear-gap));
+  max-width: 100%;
+}
+
+.clear-row {
+  display: flex;
+  gap: var(--clear-gap);
 }
 
 .number-row {
@@ -299,10 +366,15 @@ input {
   font-size: calc(var(--number) * 0.4);
 }
 
-.keycap-check {
+.keycap-check,
+.keycap-alt {
   width: 100%;
   height: var(--check-h);
   font-size: calc(var(--key) * 0.34);
+}
+
+.keycap-alt {
+  margin-top: auto;
 }
 
 .keycap-different {
@@ -341,7 +413,7 @@ input {
   --lip-bottom: #8f3b32;
 }
 
-.control-clears .keycap {
+.clear-row .keycap {
   font-size: calc(var(--key) * 0.36);
 }
 
@@ -465,19 +537,6 @@ input {
   pointer-events: none;
 }
 
-.different-day {
-  --key: 2.75rem;
-  flex-shrink: 0;
-  align-self: flex-end;
-  width: auto;
-  min-width: 11.25rem;
-  height: 2.75rem;
-  margin: 0 clamp(1.25rem, 3vw, 2.25rem) 0 0;
-  padding: 0 0.95rem;
-  font-size: clamp(0.8rem, 1.2vw, 0.95rem);
-  letter-spacing: 0.06em;
-}
-
 .sr-only {
   position: absolute;
   width: 1px;
@@ -507,10 +566,11 @@ input {
   .marquee-anchor-start {
     left: 0.75rem;
   }
+}
 
-  .readout {
-    column-gap: clamp(0.85rem, 3.2vw, 1.75rem);
-    font-size: clamp(0.72rem, 3.5vw, 1.28rem);
+@media (max-height: 760px) and (min-width: 760px) {
+  .calendar-screen {
+    padding-bottom: 0.4rem;
   }
 }
 
@@ -518,17 +578,25 @@ input {
   .calendar-screen {
     overflow-x: hidden;
     overflow-y: auto;
-    padding-top: 0.7rem;
+    padding-top: 0.4rem;
     padding-bottom: 0.25rem;
   }
 
+  .wordmark {
+    font-size: 2.15rem;
+  }
+
   .marquee-band {
-    margin-top: 0.55rem;
+    margin-top: 0.35rem;
+  }
+
+  .marquee-track {
+    height: 46px;
   }
 
   .calendar-stage {
-    gap: 0.8rem;
-    padding-bottom: 0.15rem;
+    gap: 0.7rem;
+    padding-bottom: 0;
   }
 }
 
@@ -576,12 +644,16 @@ input {
   padding-left: calc(var(--led) + var(--led-gap));
 }
 
-.calc-recess {
+.calc-recess,
+.display-well {
   border-style: solid;
-  border-width: 5px 4px 4px 4px;
   border-color: #b6b5af #f3f2ed #f8f7f3 #c8c7c1;
   background: #e4e3dd;
   box-shadow: inset 0 0 0 1px #171717;
+}
+
+.calc-recess {
+  border-width: 5px 4px 4px 4px;
 }
 
 .calc-display {

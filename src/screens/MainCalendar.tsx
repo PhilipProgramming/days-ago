@@ -22,13 +22,13 @@ type MainCalendarProps = {
 }
 
 export function MainCalendar({ today, returnFocus, onDifferentDay }: MainCalendarProps) {
-  const differentDayRef = useRef<HTMLButtonElement>(null)
+  const altRef = useRef<HTMLButtonElement>(null)
   const [control, setControl] = useState(INITIAL_CONTROL)
   const date = dateForControl(today, control)
 
   useEffect(() => {
     if (returnFocus === 0) return
-    differentDayRef.current?.focus({ preventScroll: true })
+    altRef.current?.focus({ preventScroll: true })
   }, [returnFocus])
 
   return (
@@ -55,16 +55,10 @@ export function MainCalendar({ today, returnFocus, onDifferentDay }: MainCalenda
           onCheck={() => setControl((current) => check(current))}
           onAllClear={() => setControl((current) => allClear(current))}
           onClearEntry={() => setControl((current) => clearEntry(current))}
+          onAlt={onDifferentDay}
+          altRef={altRef}
         />
       </div>
-      <button
-        ref={differentDayRef}
-        type="button"
-        className="keycap keycap-different different-day"
-        onClick={onDifferentDay}
-      >
-        different day
-      </button>
     </main>
   )
 }

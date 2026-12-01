@@ -1,5 +1,6 @@
 import type { Ref } from "react"
 import { DAY_COUNTS, type DayCount, type Direction } from "../lib/controlPanel"
+import type { MarqueeSpeed } from "../lib/marqueeSpeed"
 
 type ControlPanelProps = {
   direction: Direction | null
@@ -11,6 +12,10 @@ type ControlPanelProps = {
   onClearEntry: () => void
   onAlt: () => void
   altRef: Ref<HTMLButtonElement>
+  speed: MarqueeSpeed
+  paused: boolean
+  onSpeed: (speed: MarqueeSpeed) => void
+  onFast: (source: "pointer" | "keyboard") => void
 }
 
 const DIRECTIONS = [
@@ -28,6 +33,10 @@ export function ControlPanel({
   onClearEntry,
   onAlt,
   altRef,
+  speed,
+  paused,
+  onSpeed,
+  onFast,
 }: ControlPanelProps) {
   return (
     <div className="control-panel" role="group" aria-label="date offset">
@@ -93,6 +102,36 @@ export function ControlPanel({
         >
           alt
         </button>
+      </div>
+      <div className="control-speeds">
+        <button
+          type="button"
+          className="speed-button speed-fast"
+          aria-pressed={speed === "fast"}
+          aria-label="fast marquee speed"
+          aria-describedby="marquee-pause-state"
+          onClick={(event) => {
+            if (event.detail === 0) return
+            onFast("pointer")
+          }}
+          onKeyDown={(event) => {
+            if (event.repeat || (event.key !== "Enter" && event.key !== " ")) return
+            event.preventDefault()
+            onFast("keyboard")
+          }}
+        />
+        <p id="marquee-pause-state" className="sr-only">
+          {paused
+            ? "marquees are paused. activate three times quickly to resume."
+            : "marquees are moving. activate three times quickly to pause."}
+        </p>
+        <button
+          type="button"
+          className="speed-button speed-slow"
+          aria-pressed={speed === "slow"}
+          aria-label="slow marquee speed"
+          onClick={() => onSpeed("slow")}
+        />
       </div>
     </div>
   )

@@ -20,7 +20,12 @@ export function App() {
   return (
     <>
       <div hidden={screen !== "calendar"}>
-        <MainCalendar today={today} returnFocus={returnFocus} onDifferentDay={openCalculator} />
+        <MainCalendar
+          today={today}
+          active={screen === "calendar"}
+          returnFocus={returnFocus}
+          onDifferentDay={openCalculator}
+        />
       </div>
       {screen === "calculator" ? <CalculatorScreen today={today} onEscape={closeCalculator} /> : null}
     </>
